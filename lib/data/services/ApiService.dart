@@ -143,9 +143,23 @@ class ApiService extends GetConnect {
     throw Exception(response.body?['message'] ?? 'Failed to upload POD image');
   }
 
-  // Create POD using uploaded image URLs
+  // Server returns full URLs after upload, e.g.
+  // https://komutanapi.etrueconcept.com/images/1796725021297___image.webp
+  // The POD API only wants what comes after "images/" -> "1796725021297___image.webp"
+  String _toRelativePath(String url) {
+    const marker = 'images/';
+    final i = url.indexOf(marker);
+    if (i != -1) return url.substring(i + marker.length);
+    // Fallback: just the file name
+    final uri = Uri.tryParse(url);
+    final segments = uri?.pathSegments ?? url.split('/');
+    return segments.isNotEmpty ? segments.last : url;
+  }
+
+  // Create POD using uploaded image paths (not complete URLs)
   Future<Response> createPOD({required String shipmentId, required List<String> imageUrls}) {
-    return post('/api/v1/driver/pod/create', {'shipmentId': shipmentId, 'images': imageUrls});
+    print(imageUrls.map(_toRelativePath).toList());
+    return post('/api/v1/driver/pod/create', {'shipmentId': shipmentId, 'images': imageUrls.map(_toRelativePath).toList()});
   }
 
   Future<Response> getPOD(String id) {

@@ -29,7 +29,7 @@ class LoginController extends GetxController {
     try {
       final phone = phoneController.text.trim();
       final response = await _api.sendOtp(phone);
-
+      print(response.body);
       if (response.isOk && response.body?['success'] == true) {
         final data = SendOtpResponse.fromJson(response.body);
         print(response.body);
@@ -43,6 +43,7 @@ class LoginController extends GetxController {
       }
     } catch (e) {
       Get.snackbar("Error", e.toString(), snackPosition: SnackPosition.TOP);
+      print(e.toString());
     } finally {
       isLoading.value = false;
     }

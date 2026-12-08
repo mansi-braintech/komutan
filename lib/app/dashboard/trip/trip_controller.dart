@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:komutan/app/dashboard/trip/signature_pad_screen.dart';
 import 'package:komutan/app/dashboard/trip/trip_model.dart';
 import 'package:komutan/data/services/ApiService.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -283,16 +284,13 @@ class TripController extends GetxController {
     deliveryPhotos.removeAt(index);
   }
 
-  /// Opens the gallery so the driver can pick the customer's signature image.
-  Future<void> pickSignatureFromGallery() async {
-    try {
-      final picked = await _picker.pickImage(source: ImageSource.gallery, imageQuality: 80, maxWidth: 1200, maxHeight: 1200);
-      if (picked == null) return;
-      signaturePath.value = picked.path;
-      hasSignature.value = true;
-    } catch (e) {
-      Get.snackbar('Error', 'Failed to open gallery: $e', snackPosition: SnackPosition.TOP);
-    }
+  /// Opens the signature pad so the customer can draw their signature by hand.
+  /// The drawing is saved as a PNG and its local path is kept in [signaturePath].
+  Future<void> captureSignature() async {
+    final path = await Get.to<String>(() => const SignaturePadScreen());
+    if (path == null || path.isEmpty) return;
+    signaturePath.value = path;
+    hasSignature.value = true;
   }
 
   void clearSignature() {
@@ -378,7 +376,7 @@ class TripController extends GetxController {
       // ============================================================
       // 3. Create POD with image URLs
       // ============================================================
-      print(trip.id);
+      print("trip.id");
       final podResponse = await _api.createPOD(shipmentId: trip.id, imageUrls: imageUrls);
 
       print('POD response: ${podResponse.body}');

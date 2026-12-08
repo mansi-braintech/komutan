@@ -201,9 +201,9 @@ class ProofOfDeliveryScreen extends StatelessWidget {
                                 ],
                               )
                             : GestureDetector(
-                                onTap: controller.pickSignatureFromGallery,
+                                onTap: controller.captureSignature,
                                 child: const Center(
-                                  child: Text('Tap to add signature', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                                  child: Text('Tap to sign', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                                 ),
                               ),
                       ),
